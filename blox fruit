@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blox Fruits Values</title>
+
+<style>
+body{
+font-family:Arial,sans-serif;
+background:#f4f6fb;
+margin:0;
+}
+
+header{
+background:white;
+padding:20px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+box-shadow:0 2px 10px rgba(0,0,0,.1);
+}
+
+.logo{
+font-size:28px;
+font-weight:bold;
+color:#f4a300;
+}
+
+.login-btn{
+background:#3b82f6;
+color:white;
+border:none;
+padding:10px 15px;
+border-radius:10px;
+cursor:pointer;
+}
+
+.container{
+max-width:1200px;
+margin:auto;
+padding:20px;
+}
+
+.hidden{
+display:none;
+}
+
+.panel{
+background:white;
+padding:20px;
+border-radius:12px;
+margin-bottom:20px;
+box-shadow:0 2px 10px rgba(0,0,0,.08);
+}
+
+input{
+width:100%;
+padding:10px;
+margin-top:10px;
+box-sizing:border-box;
+}
+
+button{
+cursor:pointer;
+}
+
+.green{
+background:#22c55e;
+color:white;
+border:none;
+padding:10px 15px;
+margin-top:10px;
+border-radius:10px;
+}
+
+.section-title{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-top:30px;
+}
+
+.plus{
+background:#22c55e;
+color:white;
+border:none;
+padding:10px;
+border-radius:10px;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+gap:15px;
+}
+
+.card{
+background:white;
+padding:15px;
+border-radius:12px;
+text-align:center;
+box-shadow:0 2px 10px rgba(0,0,0,.08);
+}
+
+.card img{
+width:120px;
+height:120px;
+object-fit:contain;
+}
+
+.delete-btn{
+background:red;
+color:white;
+border:none;
+padding:8px;
+border-radius:8px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">🍎 Blox Fruits Values</div>
+
+<button class="login-btn" onclick="showLogin()">
+Zaloguj się
+</button>
+</header>
+
+<div class="container">
+
+<div id="loginBox" class="panel hidden">
+<h2>Logowanie</h2>
+
+<input type="password" id="password" placeholder="Kod admina">
+
+<button class="green" onclick="login()">
+Zaloguj
+</button>
+</div>
+
+<div id="editor" class="panel hidden">
+<h2>Dodaj Owoc</h2>
+
+<input id="fruitName" placeholder="Nazwa Owocu">
+<input id="fruitPhysical" placeholder="Cena Physical">
+<input id="fruitPermanent" placeholder="Cena Permanent">
+<input id="fruitImage" placeholder="Link do zdjęcia">
+
+<button class="green" onclick="saveFruit()">
+Dodaj
+</button>
+</div>
+
+<div id="content"></div>
+
+</div>
+
+<script>
+
+const ADMIN_PASSWORD="dabix00";
+
+const sections=[
+"Mythical",
+"Legendary",
+"Epic",
+"Common",
+"Skin",
+"Mutation"
+];
+
+let isAdmin=false;
+let currentSection="";
+
+let fruits=JSON.parse(localStorage.getItem("bfvalues"))||[];
+
+function saveData(){
+localStorage.setItem("bfvalues",JSON.stringify(fruits));
+}
+
+function showLogin(){
+document.getElementById("loginBox").classList.remove("hidden");
+}
+
+function login(){
+
+if(document.getElementById("password").value==="dabix00"){
+
+isAdmin=true;
+
+document.getElementById("loginBox")
+.classList.add("hidden");
+
+render();
+
+alert("Zalogowano");
+
+}else{
+
+alert("Zły kod");
+
+}
+}
+
+function openAdd(section){
+
+currentSection=section;
+
+document.getElementById("editor")
+.classList.remove("hidden");
+}
+
+function saveFruit(){
+
+fruits.push({
+
+section:currentSection,
+
+name:
+document.getElementById("fruitName").value,
+
+physical:
+document.getElementById("fruitPhysical").value,
+
+permanent:
+document.getElementById("fruitPermanent").value,
+
+image:
+document.getElementById("fruitImage").value
+
+});
+
+saveData();
+
+render();
+}
+
+function deleteFruit(index){
+
+fruits.splice(index,1);
+
+saveData();
+
+render();
+}
+
+function render(){
+
+let html="";
+
+sections.forEach(section=>{
+
+html+=`
+<div class="section-title">
+<h2>${section}</h2>
+${isAdmin
+? `<button class="plus" onclick="openAdd('${section}')">➕</button>`
+: ""}
+</div>
+
+<div class="grid">
+`;
+
+fruits.forEach((fruit,index)=>{
+
+if(fruit.section===section){
+
+html+=`
+
+<div class="card">
+
+<img src="${fruit.image}">
+
+<h3>${fruit.name}</h3>
+
+<p>💰 Physical: ${fruit.physical}</p>
+
+<p>💎 Permanent: ${fruit.permanent}</p>
+
+${isAdmin
+? `<button class="delete-btn" onclick="deleteFruit(${index})">❌ Usuń</button>`
+: ""}
+
+</div>
+
+`;
+}
+
+});
+
+html+=`</div>`;
+
+});
+
+document.getElementById("content").innerHTML=html;
+}
+
+render();
+
+</script>
+
+</body>
+</html>
